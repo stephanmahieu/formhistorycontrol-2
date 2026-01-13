@@ -86,8 +86,7 @@ function _translateKey(key) {
 
 function _shortcutCommandToContextMenuLabel(commandName) {
     switch(commandName) {
-        case "_execute_browser_action":return browser.i18n.getMessage("contextMenuItemManageHistory") + ' ' + browser.i18n.getMessage("optionsShortcutsSmallDialog");
-        // MF3 case "_execute_action":        return browser.i18n.getMessage("contextMenuItemManageHistory") + ' ' + browser.i18n.getMessage("optionsShortcutsSmallDialog");
+        case "_execute_action":        return browser.i18n.getMessage("contextMenuItemManageHistory") + ' ' + browser.i18n.getMessage("optionsShortcutsSmallDialog");
         case "open_fhc":               return browser.i18n.getMessage("contextMenuItemManageHistory") + ' ' + browser.i18n.getMessage("optionsShortcutsMainDialog");
         case "toggle_display_fields":  return browser.i18n.getMessage("contextMenuItemShowformfields");
         case "fill_recent":            return browser.i18n.getMessage("contextMenuItemFillMostRecent");
