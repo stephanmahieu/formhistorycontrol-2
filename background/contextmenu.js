@@ -8,12 +8,12 @@
 
 const IS_FIREFOX = typeof browser.runtime.getBrowserInfo === 'function';
 const IS_SAFARI = navigator.userAgent.includes("Safari") && !navigator.userAgent.includes("Chrom");
-console.log("IS_FIREFOX=" + IS_FIREFOX + " IS_SAFARI=" + IS_SAFARI);
+// console.log("IS_FIREFOX=" + IS_FIREFOX + " IS_SAFARI=" + IS_SAFARI);
 
 browser.runtime.onMessage.addListener(receiveContextEvents);
-// MF3 browser.runtime.onInstalled.addListener(receiveContextEvents);
 
 function receiveContextEvents(fhcEvent, sender, sendResponse) {
+    // console.log('DEBUG receiveContextEvents')
     if (fhcEvent.eventType && fhcEvent.eventType === 888 && fhcEvent.contextmenuAvailChanged) {
         // remove the context menu and rebuild from scratch
         const promisesArray = [];
@@ -68,8 +68,8 @@ function receiveContextEvents(fhcEvent, sender, sendResponse) {
                 browser.menus.update('restoreTextField', {"enabled": (nodeName === 'input')});
                 browser.menus.refresh();
             } else {
-                chrome.contextMenus.update('restoreEditorField', {"enabled": (nodeName !== 'input')});
-                chrome.contextMenus.update('restoreTextField', {"enabled": (nodeName === 'input')});
+                browser.contextMenus.update('restoreEditorField', {"enabled": (nodeName !== 'input')});
+                browser.contextMenus.update('restoreTextField', {"enabled": (nodeName === 'input')});
             }
         });
     }
@@ -81,6 +81,7 @@ initBrowserMenus();
 // set the shortcutKey listener
 browser.commands.onCommand.addListener(handleShortcutKeys);
 
+// TODO local vars?!!!
 const MAX_LENGTH_EDITFIELD_ITEM = 35;
 const EDITOR_FIELDS_MENUITEM_IDS = [];
 const TEXT_FIELDS_MENUITEM_IDS = [];
@@ -371,7 +372,7 @@ function removeTagsAndShorten(value) {
 
 function onMenuCreated() {
     if (browser.runtime.lastError) {
-        console.error(`Error: ${browser.runtime.lastError}`);
+        //console.error(`Error: ${browser.runtime.lastError}`);
     } else {
         //console.log("MenuItem created successfully");
     }
@@ -379,6 +380,7 @@ function onMenuCreated() {
 
 
 function initBrowserMenus() {
+    // console.log('DEBUG INSIDE initBrowserMenus()')
     const gettingPref = browser.storage.local.get({
         prefContextmenuAvail: "page"
     });
@@ -431,14 +433,14 @@ function _initContextMenu(contextmenuAvail) {
      * Hide the menu separators for the browser-action, we may only show 6 items
      * including the separators.
      */
-    const contextAll = ["browser_action", "page_action"];
+    // const contextAll = ["browser_action", "page_action"];
+    // const contextPage = [];
+    // const contextAllButPageAction = ["browser_action"];
+    // const contextFillTextField = [];
+    const contextAll = ["action", "page"];
     const contextPage = [];
-    const contextAllButPageAction = ["browser_action"];
+    const contextAllButPageAction = ["action"];
     const contextFillTextField = [];
-    // MF3 const contextAll = ["action", "page"];
-    // MF3 const contextPage = [];
-    // MF3 const contextAllButPageAction = ["action"];
-    // MF3 const contextFillTextField = [];
 
     // Empty the array
     CONTEXT_FIELDS_MENUITEM_IDS.splice(0, CONTEXT_FIELDS_MENUITEM_IDS.length);
@@ -602,8 +604,9 @@ function _initBrowserActionSubmenu() {
     browserContextMenusCreate({
         id: "submenuExtra",
         title: browser.i18n.getMessage("contextMenuItemRestoreEditorFieldSubmenuMore"),
-        contexts: ["browser_action", "page_action"],
-        // MF3 contexts: ["action", "page"],
+        // page !== page_action !!!
+        // contexts: ["action", "page"],
+        contexts: ["action"],
         icons: {
             "16": "/theme/icons/menu/16/submenu.png",
             "32": "/theme/icons/menu/32/submenu.png"
@@ -613,8 +616,9 @@ function _initBrowserActionSubmenu() {
         id: "clearFieldsPA",
         parentId: "submenuExtra",
         title: browser.i18n.getMessage("contextMenuItemClearFields"),
-        contexts: ["page_action"],  // show only for page_action here
-        // MF3 contexts: ["page"],  // show only for page_action here
+        // contexts: ["action"],  // show only for page_action here
+        // contexts: ["page_action"],  // show only for page_action here
+        contexts: ["page"],  // show only for page here
         icons: {
             "16": "/theme/icons/menu/16/emptyfields.png",
             "32": "/theme/icons/menu/32/emptyfields.png"
@@ -623,8 +627,7 @@ function _initBrowserActionSubmenu() {
     browserContextMenusCreate({
         parentId: "submenuExtra",
         type: "separator",
-        contexts: ["page_action"]
-        // MF3 contexts: ["page"]
+        contexts: ["page"]
     }, onMenuCreated);
     browserContextMenusCreate({
         id: "showformfieldsBA",
@@ -691,12 +694,13 @@ function _initBrowserActionSubmenu() {
 
 function showformfields(tabId) {
     // send without checking response
-    //console.log('Sending a message to tab ' + tabId);
+    console.log('Sending a showformfields message to tab ' + tabId);
     browser.tabs.sendMessage(tabId, {
         action: "showformfields",
         targetTabId: tabId
     }).catch((err) => {
         /* ignore error if no receiving end */
+        console.log('Error sending showformfields message ' + err);
         if (err.message && !err.message.includes('Receiving end does not exist')) {
             throw(err)
         }
@@ -756,6 +760,7 @@ function getSingleElementByPrimaryKeyAndNotify(primaryKey, tabId) {
  * Menu item click event listener, perform action given the ID of the menu item that was clicked.
  */
 getBrowserMenusOnClickedHandler().addListener(function(info, tab) {
+    // console.log('DEBUG getBrowserMenusOnClickedHandler');
     switch (info.menuItemId) {
         case "manage":
         case "manageTools":
@@ -786,6 +791,7 @@ getBrowserMenusOnClickedHandler().addListener(function(info, tab) {
 
         case "showformfields":
         case "showformfieldsBA":
+            console.log('showformfields / showformfieldsBA');
             showformfields(tab.id);
             break;
 
@@ -846,7 +852,7 @@ function browserMenusCreate(menuProperties, onMenuCreated) {
             if (IS_SAFARI) {
                 return browser.menus.create(menuProperties, onMenuCreated);
             }
-            return chrome.contextMenus.create(menuProperties, onMenuCreated);
+            return browser.contextMenus.create(menuProperties, onMenuCreated);
         }
     }
 }
@@ -867,7 +873,7 @@ function browserMenusRemove(menuItemId, onMenuRemoved) {
     if (IS_FIREFOX || IS_SAFARI) {
         return browser.menus.remove(menuItemId, onMenuRemoved);
     }
-    return chrome.contextMenus.remove(menuItemId, onMenuRemoved);
+    return browser.contextMenus.remove(menuItemId, onMenuRemoved);
 }
 
 /**
@@ -877,7 +883,7 @@ function getBrowserMenusOnClickedHandler() {
     if (IS_FIREFOX || IS_SAFARI) {
         return browser.menus.onClicked;
     }
-    return chrome.contextMenus.onClicked;
+    return browser.contextMenus.onClicked;
 }
 
 /**\
