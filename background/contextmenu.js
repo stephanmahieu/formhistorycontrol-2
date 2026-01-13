@@ -218,9 +218,14 @@ function getEditorFieldsByHostname(hostname, maxItems) {
 
         if (!hostname) {
             resolve(result);
+            return;
         }
 
         let objStore = getObjectStore(DbConst.DB_STORE_TEXT, "readonly");
+        if (!objStore) {
+            resolve(result);
+            return;
+        }
         let index = objStore.index(DbConst.DB_TEXT_IDX_HOST);
         let singleKeyRange = IDBKeyRange.only(hostname);
         let req = index.openCursor(singleKeyRange);
@@ -270,6 +275,10 @@ function getEditorFieldsByLastused(hostname, maxItems, excludeItems) {
         let result = [];
 
         let objStore = getObjectStore(DbConst.DB_STORE_TEXT, "readonly");
+        if (!objStore) {
+            resolve(result);
+            return;
+        }
         let index = objStore.index(DbConst.DB_TEXT_IDX_LAST);
         let req = index.openCursor(null, "prev");
         req.onsuccess = evt => {
@@ -312,6 +321,10 @@ function getTextFieldsByLastused(maxItems) {
         let result = [];
 
         let objStore = getObjectStore(DbConst.DB_STORE_TEXT, "readonly");
+        if (!objStore) {
+            resolve(result);
+            return;
+        }
         let index = objStore.index(DbConst.DB_TEXT_IDX_LAST);
         let req = index.openCursor(null, "prev");
         req.onsuccess = evt => {
