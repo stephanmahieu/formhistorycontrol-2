@@ -11,6 +11,12 @@ browser.runtime.onMessage.addListener(receiveEvents);
 
 function receiveEvents(fhcEvent, sender, sendResponse) {
     if (fhcEvent.eventType) {
+        // Database-dependent events - skip if db not ready
+        const dbRequiredEvents = [1, 2, 3, 4, 5, 6, 7, 11];
+        if (dbRequiredEvents.includes(fhcEvent.eventType) && !db) {
+            console.warn("Database not ready, skipping event:", fhcEvent.eventType);
+            return;
+        }
         switch (fhcEvent.eventType) {
             case 1:
                 if (!blockedByFilter(fhcEvent) && doRetainFieldType(fhcEvent)) {
@@ -390,6 +396,10 @@ function initDatabase() {
  * @param {string} mode either "readonly" or "readwrite"
  */
 function getObjectStore(store_name, mode) {
+    if (!db) {
+        console.warn("Database not yet initialized");
+        return null;
+    }
     let tx = db.transaction(store_name, mode);
     return tx.objectStore(store_name);
 }
