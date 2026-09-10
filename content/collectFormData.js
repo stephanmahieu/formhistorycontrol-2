@@ -873,6 +873,10 @@ function _getHost(aLocation) {
 /**
  * Get the effective contentEditable property of an element.
  *
+ * Both "true" and "plaintext-only" make an element editable. The latter is
+ * used by some web apps (e.g. Airtable long-text form fields) to get an
+ * editable area that accepts text but no formatting.
+ *
  * @param  element {Element}
  * @return {boolean} whether content is editable "true" or not "false"
  */
@@ -881,7 +885,7 @@ function _isContentEditable(element) {
         return false;
     }
     if ("inherit" !== element.contentEditable) {
-        return ("true" === element.contentEditable);
+        return ("true" === element.contentEditable || "plaintext-only" === element.contentEditable);
     }
 
     let doc = element.ownerDocument;
